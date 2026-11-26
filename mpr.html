@@ -161,13 +161,15 @@ $('gen').onclick=async()=>{const fp=$('fp').files[0],fd=$('fd').files[0],rm=$('r
     const R=res.R,T=f=>MPR.tot(R,f),ch=[];const add=(ok,t)=>ch.push(`<div class="${ok?'ok':'wn'}">${ok?'✔':'⚠'} ${esc(t)}</div>`);
     add(true,`बकाया ${T('C')} + दायर ${T('D')} = योग ${T('E')}; निस्तारण ${T('I')}; शेष ${T('L')}`);
     add(T(r=>r.age.reduce((a,b)=>a+b,0))===T('L'),'आयु-विवरण का जोड़ = शेष');add(grids[2].total===T('L'),'वर्षवार शेष का जोड़ = शेष');
-    MPR.CLS.forEach(c=>{if(R[c].D<0)add(false,`${c}: दायर ऋणात्मक (${R[c].D}) — Pending सूची का शेष पिछले माह के शेष से कम है। बकाया जाँचें।`)});
+    const gp=MPR.CLS.filter(c=>R[c].gap!==0);
+    if(gp.length){add(false,'दायर RRCMS की संस्थापन तिथि (इसी माह) से गिना गया है। बकाया + दायर − निस्तारण ≠ शेष: '+gp.map(c=>`${c} ${R[c].gap>0?'+':''}${R[c].gap}`).join(', ')+' का अंतर है। यानी पिछले माह के शेष और इस फ़ाइल के वास्तविक Pending में अंतर है।');
+      ch.push('<div><button class="b" id="fixop" type="button">बकाया को वास्तविक आँकड़ों से सुधारें ('+MPR.CLS.map(c=>R[c].C+R[c].gap).join(' / ')+') और दोबारा बनाएँ</button></div>')}else add(true,'बकाया + दायर − निस्तारण = शेष (मेल खाता है)');
     add(res.miss.length===0,res.miss.length?`${res.miss.length} निस्तारित प्रकरणों की संस्थापन तिथि नहीं मिली (आयु में नहीं गिने): `+res.miss.slice(0,8).map(x=>x.n).join(', ')+(res.miss.length>8?'…':''):'सभी निस्तारित प्रकरणों की संस्थापन तिथि मिल गई');
     add(res.clashed===0,res.clashed?`${res.clashed} प्रकरण Pending और निस्तारण दोनों में थे — निस्तारित माने गए, शेष से बाहर`:'Pending और निस्तारण में कोई टकराव नहीं');
     add(true,`Pending फ़ाइल में ${pend.length} पंक्तियाँ, हटाए गए ${res.excluded}, शेष में गिने ${res.pending.length}; इस माह के निस्तारण ${res.dis.length}`);
     const nh=res.pending.filter(x=>!x.hd).length;if(nh)add(false,`${nh} pending प्रकरणों में अगली पेशी तिथि नहीं है`);
     cal.forEach(g=>g.flagged.forEach(([d,n])=>add(false,`${d} को अवकाश है पर ${n} प्रकरणों की पेशी दर्ज है`)));
-    $('chk').innerHTML=ch.join('');$('kpi').hidden=false;$('kpi').innerHTML=[['बकाया',T('C')],['दायर',T('D')],['निस्तारण',T('I')],['शेष',T('L')],['5 वर्ष से पुराने (शेष)',T(r=>r.age[5]+r.age[6])]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
+    $('chk').innerHTML=ch.join('');const fx=$('fixop');if(fx)fx.onclick=()=>{const o=[$('o1'),$('o2'),$('o3')];MPR.CLS.forEach((c,i)=>o[i].value=R[c].C+R[c].gap);$('gen').click()};$('kpi').hidden=false;$('kpi').innerHTML=[['बकाया',T('C')],['दायर (इसी माह की संस्थापना)',T('D')],['निस्तारण',T('I')],['शेष',T('L')],['5 वर्ष से पुराने (शेष)',T(r=>r.age[5]+r.age[6])]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
     if(HIST&&$('sh').checked){const u=Core.uniq(HIST);log('इतिहास सहेज रहे हैं…');await writeChunks('cs_history','h',u,{});log('इतिहास सहेजा ('+u.length+' प्रकरण)।')}
     $('xl').disabled=$('pr').disabled=$('sv').disabled=false;log('रिपोर्ट तैयार — नीचे देखें, फिर Excel डाउनलोड या PDF/प्रिंट करें।');
     $('sheets').scrollIntoView({behavior:'smooth'});

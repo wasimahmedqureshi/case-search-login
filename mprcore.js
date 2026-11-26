@@ -20,13 +20,13 @@ function compute(o){
   const pending=kept.filter(x=>![x.n,x.g,x.r].some(k=>k&&dnums.has(k)));
   const clashed=kept.length-pending.length;
   const dis=dres.disposed.filter(x=>x.dd>=start&&x.dd<=end);
-  const R={};CLS.forEach(c=>R[c]={C:o.opening[c]||0,gr:{'एक पक्षीय':0,'बहु पक्षीय':0,'स्था0':0},L:0,M:0,age:[0,0,0,0,0,0,0]});
+  const R={};CLS.forEach(c=>R[c]={F:0,C:o.opening[c]||0,gr:{'एक पक्षीय':0,'बहु पक्षीय':0,'स्था0':0},L:0,M:0,age:[0,0,0,0,0,0,0]});
   const miss=[];
-  for(const x of dis){const r=R[x.k];r.gr[o.group]++;const i=inst(x);
+  for(const x of dis){const r=R[x.k];r.gr[o.group]++;const i=inst(x);if(i>=start&&i<=end)r.F++;
     if(!i){miss.push(x);continue}if(dm(i,x.dd)>=60)r.M++}
   const years={};
-  for(const x of pending){const r=R[x.k];r.L++;const i=inst(x);if(i){r.age[bP(dm(i,age))]++;const y=i.slice(0,4);years[y]=(years[y]||0)+1}else years['?']=(years['?']||0)+1}
-  CLS.forEach(c=>{const r=R[c];r.I=r.gr['एक पक्षीय']+r.gr['बहु पक्षीय']+r.gr['स्था0'];r.D=r.L+r.I-r.C;r.E=r.C+r.D;r.J=STD[c];r.K=r.J?r.I/r.J:0});
+  for(const x of pending){const r=R[x.k];r.L++;const i=inst(x);if(i>=start&&i<=end)r.F++;if(i){r.age[bP(dm(i,age))]++;const y=i.slice(0,4);years[y]=(years[y]||0)+1}else years['?']=(years['?']||0)+1}
+  CLS.forEach(c=>{const r=R[c];r.I=r.gr['एक पक्षीय']+r.gr['बहु पक्षीय']+r.gr['स्था0'];r.D=r.F;r.E=r.C+r.D;r.gap=r.L+r.I-r.E;r.J=STD[c];r.K=r.J?r.I/r.J:0});
   /* english statement: disposal ageing */
   const dAge={GT5:0,'3-5':0,'2-3':0,'1-2':0,LT1:0};for(const x of dis){const i=inst(x);if(i)dAge[bD(dm(i,x.dd))]++}
   /* hearing counts */

@@ -73,6 +73,41 @@ function yearwise(res,y,m){const ys=Object.keys(res.years).sort();let n=0;
   ys.forEach((k,i)=>{H.push([C(i+1),C(k),C(res.years[k]),C('')]);n+=res.years[k]});
   H.push([C('Total',{cs:2,b:1}),C(n,{b:1}),C('')]);H.push([C('',{cs:4,nb:1})]);H.push([C('',{cs:2,nb:1}),C('सहायक कलेक्टर (फास्ट ट्रेक)',{cs:2,b:1,nb:1})]);H.push([C('',{cs:2,nb:1}),C('निवाई',{cs:2,b:1,nb:1})]);
   return{title:'वर्षवार शेष',rows:H,widths:[8,12,14,12],total:n}}
+
+/* ---------- धारावार / वर्षवार extra reports ---------- */
+function secList(x){let t=String(x.sec||'').replace(/\s+/g,'').replace(/^1,36/,'136').replace(/,1,36/g,',136');
+  const a=[...new Set(t.split(/[,;/&]+/).map(v=>v.trim()).filter(v=>v&&v!=='भू'))];return a.length&&!(a.length===1&&/^(NA|na|-)$/.test(a[0]))?a:['उल्लेख नहीं']}
+const yr=x=>{const i=inst(x);return i?i.slice(0,4):'?'};
+function sectionwise(res,y,m){const S={};
+  for(const x of res.pending)for(const s of secList(x)){const r=S[s]=S[s]||{'दावे':0,'प्रार्थना पत्र':0,'इजराय':0};r[x.k]++}
+  const keys=Object.keys(S).sort((a,b)=>(S[b]['दावे']+S[b]['प्रार्थना पत्र']+S[b]['इजराय'])-(S[a]['दावे']+S[a]['प्रार्थना पत्र']+S[a]['इजराय'])||a.localeCompare(b,'hi'));
+  const H=[[C('न्यायालय सहायक कलक्टर (फास्ट ट्रेक) निवाई जिला टोंक',{cs:6,b:1,sz:12,nb:1})],[C(`धारावार लम्बित प्रकरण माह ${HM[m-1]} ${y}`,{cs:6,b:1,nb:1})],[C('',{cs:6,nb:1})],
+   [C('क्र0सं0',{b:1}),C('धारा',{b:1}),C('दावे',{b:1}),C('प्रार्थना पत्र',{b:1}),C('इजराय',{b:1}),C('कुल फाइलें',{b:1})]];
+  const T={'दावे':0,'प्रार्थना पत्र':0,'इजराय':0};
+  keys.forEach((k,i)=>{const r=S[k],t=r['दावे']+r['प्रार्थना पत्र']+r['इजराय'];CLS.forEach(c=>T[c]+=r[c]);H.push([C(i+1),C(k,{b:1}),...CLS.map(c=>C(r[c]||'')),C(t,{b:1})])});
+  H.push([C('',{nb:1}),C('कुल फाइलें',{b:1}),...CLS.map(c=>C(res.R[c].L,{b:1})),C(res.pending.length,{b:1})]);
+  H.push([C('टिप्पणी: जिस फाइल में एक से अधिक धारा है वह हर धारा की पंक्ति में गिनी गई है, इसलिए पंक्तियों का जोड़ कुल फाइलों से अधिक हो सकता है। अंतिम पंक्ति में फाइलें एक बार ही गिनी गई हैं।',{cs:6,nb:1,sm:1,al:'l',wrap:1,h:40})]);
+  return{title:'धारावार',rows:H,widths:[7,24,11,14,11,13],total:res.pending.length}}
+function secyear(res,y,m){const S={},Y=new Set();
+  for(const x of res.pending){const yy=yr(x);Y.add(yy);for(const s of secList(x)){const r=S[s]=S[s]||{};r[yy]=(r[yy]||0)+1}}
+  const ys=[...Y].sort();const sum=r=>Object.values(r).reduce((a,b)=>a+b,0);
+  const keys=Object.keys(S).sort((a,b)=>sum(S[b])-sum(S[a])||a.localeCompare(b,'hi'));
+  const n=ys.length+3;
+  const H=[[C('न्यायालय सहायक कलक्टर (फास्ट ट्रेक) निवाई जिला टोंक',{cs:n,b:1,sz:12,nb:1})],[C(`धारा एवं वर्षवार (संस्थापन वर्ष) लम्बित प्रकरण माह ${HM[m-1]} ${y}`,{cs:n,b:1,nb:1})],[C('',{cs:n,nb:1})],
+   [C('क्र0सं0',{b:1}),C('धारा',{b:1}),...ys.map(v=>C(v,{b:1})),C('कुल',{b:1})]];
+  keys.forEach((k,i)=>H.push([C(i+1),C(k,{b:1}),...ys.map(v=>C(S[k][v]||'')),C(sum(S[k]),{b:1})]));
+  const yt={};for(const x of res.pending){const k=yr(x);yt[k]=(yt[k]||0)+1}
+  H.push([C('',{nb:1}),C('कुल फाइलें',{b:1}),...ys.map(v=>C(yt[v]||0,{b:1})),C(res.pending.length,{b:1})]);
+  H.push([C('टिप्पणी: एक से अधिक धारा वाली फाइल हर धारा में गिनी गई है; अंतिम पंक्ति में फाइलें एक बार गिनी गई हैं।',{cs:n,nb:1,sm:1,al:'l'})]);
+  return{title:'धारा x वर्ष',rows:H,widths:[7,22,...ys.map(()=>6.5),9],land:1,total:res.pending.length}}
+function yearclass(res,y,m){const S={};
+  for(const x of res.pending){const k=yr(x);const r=S[k]=S[k]||{'दावे':0,'प्रार्थना पत्र':0,'इजराय':0};r[x.k]++}
+  const ys=Object.keys(S).sort();
+  const H=[[C('न्यायालय सहायक कलक्टर (फास्ट ट्रेक) निवाई जिला टोंक',{cs:6,b:1,sz:12,nb:1})],[C(`वर्षवार एवं प्रकरण-वर्गवार लम्बित प्रकरण माह ${HM[m-1]} ${y}`,{cs:6,b:1,nb:1})],[C('',{cs:6,nb:1})],
+   [C('क्र0सं0',{b:1}),C('संस्थापन वर्ष',{b:1}),C('दावे',{b:1}),C('प्रार्थना पत्र',{b:1}),C('इजराय',{b:1}),C('कुल',{b:1})]];
+  ys.forEach((k,i)=>{const r=S[k];H.push([C(i+1),C(k,{b:1}),...CLS.map(c=>C(r[c]||'')),C(r['दावे']+r['प्रार्थना पत्र']+r['इजराय'],{b:1})])});
+  H.push([C('',{nb:1}),C('कुल',{b:1}),...CLS.map(c=>C(res.R[c].L,{b:1})),C(res.pending.length,{b:1})]);
+  return{title:'वर्षवार x वर्ग',rows:H,widths:[7,16,11,14,11,10],total:res.pending.length}}
 /* hearing calendar for one month: hol = Map 'YYYY-MM-DD'->name ; today ISO */
 function calendar(res,y,m,hol,today){const H=[],N=lastDay(y,m);let tot=0,days=0;
   for(let d=1;d<=N;d++){const c=res.hc[y+'-'+pad(m)+'-'+pad(d)]||0;tot+=c;if(c)days++}
@@ -90,5 +125,5 @@ function calendar(res,y,m,hol,today){const H=[],N=lastDay(y,m);let tot=0,days=0;
     H.push(top);H.push(bot)}
   H.push([C('हरा = आगामी पेशी | पीला = तिथि निकल गई, फिर भी लम्बित | धूसर = शनि/रवि/राजकीय अवकाश | लाल = अवकाश के दिन दर्ज पेशी (अगली तारीख़ बदलनी होगी)',{cs:7,nb:1,sm:1,al:'l',wrap:1})]);
   return{title:`${EM[m-1]} ${y}`,rows:H,widths:[17,17,17,17,17,17,17],land:1,total:tot,days,flagged}}
-return{CLS,HM,EM,pad,lastDay,dm,compute,tot,hindi,english,yearwise,calendar,ym}})();
+return{sectionwise,secyear,yearclass,secList,CLS,HM,EM,pad,lastDay,dm,compute,tot,hindi,english,yearwise,calendar,ym}})();
 if(typeof module!=='undefined')module.exports=MPR;

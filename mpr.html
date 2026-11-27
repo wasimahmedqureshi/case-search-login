@@ -78,8 +78,8 @@ section{box-shadow:0 1px 2px rgba(20,30,50,.06)}
 
  <section><h2>रिपोर्ट बनाएँ</h2>
   <div class="row"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="sh" checked> इन फ़ाइलों का विवरण इतिहास में सहेजें (निस्तारित प्रकरणों की संस्थापन तिथि के लिए)</label></div>
-  <label style="margin-top:10px">अतिरिक्त रिपोर्ट (MPR के साथ)</label><div class="chips" id="xr"><label><input type="checkbox" id="x1" checked> धारावार फाइलें</label><label><input type="checkbox" id="x2" checked> धारा × वर्षवार फाइलें</label><label><input type="checkbox" id="x3" checked> वर्षवार × वर्ग (दावे / प्रार्थना पत्र / इजराय)</label></div>
-  <div class="bar"><button class="b p" id="gen">MPR और कैलेंडर बनाएँ</button><button class="b" id="xl" disabled>Excel डाउनलोड</button><button class="b" id="pr" disabled>PDF / प्रिंट</button><button class="b" id="sv" disabled>इस माह का शेष अगले माह के बकाया में सहेजें</button></div>
+  <label style="margin-top:10px">अतिरिक्त रिपोर्ट (MPR के साथ)</label><div class="chips" id="xr"><label><input type="checkbox" id="x3" checked> वर्षवार × वर्ग (दावे / प्रार्थना पत्र / इजराय)</label></div>
+  <div class="bar"><button class="b p" id="gen">MPR और कैलेंडर बनाएँ</button><button class="b" id="gsec" type="button">धारावार रिपोर्ट (अलग से)</button><button class="b" id="xl" disabled>Excel डाउनलोड</button><button class="b" id="pr" disabled>PDF / प्रिंट</button><button class="b" id="sv" disabled>इस माह का शेष अगले माह के बकाया में सहेजें</button></div>
   <div class="kpi" id="kpi" hidden></div><div class="chk" id="chk" style="margin-top:10px"></div>
  </section>
  <section><h2>स्थिति</h2><div id="log" aria-live="polite"></div></section>
@@ -154,7 +154,7 @@ $('gen').onclick=async()=>{if(typeof MPR.sectionwise!=='function')return log('�
     log('फ़ाइलें पढ़ रहे हैं…');const pend=(PREAD&&PREAD.f===fp)?PREAD.rows:Core.parseList(await fp.text()),disp=Core.parseDisposal(await fd.arrayBuffer());
     const res=MPR.compute({pend,disp,hist:HIST,ex,y,m,opening:op,group:$('grp').value,ageDate:$('ad').value||''});
     const hol=parseHol($('hol').value),today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10),officer=$('off').value;
-    const grids=[MPR.hindi(res,y,m,officer),MPR.english(res,y,m),MPR.yearwise(res,y,m)];if($('x1').checked)grids.push(MPR.sectionwise(res,y,m));if($('x2').checked)grids.push(MPR.secyear(res,y,m));if($('x3').checked)grids.push(MPR.yearclass(res,y,m));
+    const grids=[MPR.hindi(res,y,m,officer),MPR.english(res,y,m),MPR.yearwise(res,y,m)];if($('x3').checked)grids.push(MPR.yearclass(res,y,m));
     const sel=[...document.querySelectorAll('#cm input:checked')].map(i=>i.value).sort();if(!sel.length)sel.push(rm);const cal=sel.map(k=>{const[cy,cm]=k.split('-').map(Number);return MPR.calendar(res,cy,cm,hol,today)});
     OUT={res,y,m,grids,cal,ex,hol,op,disp};
     $('sheets').innerHTML=[...grids,...cal].map(g=>'<div class="pv pg">'+gridHTML(g)+'</div>').join('');
@@ -175,9 +175,21 @@ $('gen').onclick=async()=>{if(typeof MPR.sectionwise!=='function')return log('�
     $('xl').disabled=$('pr').disabled=$('sv').disabled=false;log('रिपोर्ट तैयार — नीचे देखें, फिर Excel डाउनलोड या PDF/प्रिंट करें।');
     $('sheets').scrollIntoView({behavior:'smooth'});
   }catch(e){log('त्रुटि: '+errText(e));console.error(e)}finally{$('gen').disabled=false}};
+$('gsec').onclick=async()=>{const fp=$('fp').files[0],rm=$('rm').value;if(!fp||!rm)return log('धारावार रिपोर्ट के लिए Pending फ़ाइल और रिपोर्ट का माह चुनें।');
+  if(typeof MPR.sectionwise!=='function')return log('त्रुटि: GitHub पर mprcore.js पुरानी है। नई mprcore.js upload करें।');
+  $('gsec').disabled=true;$('chk').innerHTML='';$('kpi').hidden=true;
+  try{const[y,m]=rm.split('-').map(Number);const ex=new Set($('ex').value.split('\n').map(x=>x.trim()).filter(Boolean));
+    const pend=(PREAD&&PREAD.f===fp)?PREAD.rows:Core.parseList(await fp.text());const fd=$('fd').files[0];const disp=fd?Core.parseDisposal(await fd.arrayBuffer()):[];
+    const res=MPR.compute({pend,disp,hist:HIST,ex,y,m,opening:{},group:$('grp').value,ageDate:$('ad').value||''});
+    const g=MPR.sectionwise(res,y,m);OUT={res,y,m,grids:[g],cal:[],ex,disp,only:1};
+    $('sheets').innerHTML='<div class="pv pg">'+gridHTML(g)+'</div>';
+    $('chk').innerHTML=`<div class="ok">✔ धारावार रिपोर्ट तैयार: ${res.pending.length} लम्बित फाइलें (हटाए गए ${res.excluded}, निस्तारण फ़ाइल से टकराव ${res.clashed})</div>`;
+    $('xl').disabled=$('pr').disabled=false;$('sv').disabled=true;log('धारावार रिपोर्ट तैयार — Excel डाउनलोड या PDF/प्रिंट करें।');$('sheets').scrollIntoView({behavior:'smooth'})}
+  catch(e){log('त्रुटि: '+errText(e));console.error(e)}finally{$('gsec').disabled=false}};
 $('pr').onclick=()=>window.print();
 $('xl').onclick=async()=>{if(!OUT)return;const{res,y,m,grids,cal,ex,disp}=OUT;const wb=new ExcelJS.Workbook();
   grids.forEach(g=>gridSheet(wb,g));cal.forEach(g=>gridSheet(wb,g));
+  if(OUT.only){tableSheet(wb,'Data-Pending',['GCMS Case No','RRCMS Case No','Report Type','Section','Inst. Date','Appellant','Respondent'],res.pending.map(x=>[x.g,x.r,x.k,x.sec,x.ir||x.ig||'',x.ap,x.rs]),[20,20,14,14,12,22,22]);const b0=await wb.xlsx.writeBuffer();const a0=document.createElement('a');a0.href=URL.createObjectURL(new Blob([b0],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a0.download=`Dharawar_${MPR.EM[m-1]}_${y}.xlsx`;document.body.appendChild(a0);a0.click();a0.remove();log('Excel तैयार: '+a0.download);return}
   const R=res.R;const ns=wb.addWorksheet('Notes');[['MPR '+MPR.EM[m-1]+' '+y+' — जाँच और टिप्पणी'],[''],
    ['बकाया (पिछला शेष)',...MPR.CLS.map(c=>c+': '+R[c].C)],['दायर = शेष + निस्तारण − बकाया',...MPR.CLS.map(c=>c+': '+R[c].D)],
    ['आयु की गणना की तारीख',res.age],['Pending पंक्तियाँ / हटाए / गिने',res.keptN+res.excluded+' / '+res.excluded+' / '+res.pending.length],

@@ -78,6 +78,7 @@ section{box-shadow:0 1px 2px rgba(20,30,50,.06)}
 
  <section><h2>रिपोर्ट बनाएँ</h2>
   <div class="row"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="sh" checked> इन फ़ाइलों का विवरण इतिहास में सहेजें (निस्तारित प्रकरणों की संस्थापन तिथि के लिए)</label></div>
+  <label style="margin-top:10px">अतिरिक्त रिपोर्ट (MPR के साथ)</label><div class="chips" id="xr"><label><input type="checkbox" id="x1" checked> धारावार फाइलें</label><label><input type="checkbox" id="x2" checked> धारा × वर्षवार फाइलें</label><label><input type="checkbox" id="x3" checked> वर्षवार × वर्ग (दावे / प्रार्थना पत्र / इजराय)</label></div>
   <div class="bar"><button class="b p" id="gen">MPR और कैलेंडर बनाएँ</button><button class="b" id="xl" disabled>Excel डाउनलोड</button><button class="b" id="pr" disabled>PDF / प्रिंट</button><button class="b" id="sv" disabled>इस माह का शेष अगले माह के बकाया में सहेजें</button></div>
   <div class="kpi" id="kpi" hidden></div><div class="chk" id="chk" style="margin-top:10px"></div>
  </section>
@@ -153,7 +154,7 @@ $('gen').onclick=async()=>{const fp=$('fp').files[0],fd=$('fd').files[0],rm=$('r
     log('फ़ाइलें पढ़ रहे हैं…');const pend=(PREAD&&PREAD.f===fp)?PREAD.rows:Core.parseList(await fp.text()),disp=Core.parseDisposal(await fd.arrayBuffer());
     const res=MPR.compute({pend,disp,hist:HIST,ex,y,m,opening:op,group:$('grp').value,ageDate:$('ad').value||''});
     const hol=parseHol($('hol').value),today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10),officer=$('off').value;
-    const grids=[MPR.hindi(res,y,m,officer),MPR.english(res,y,m),MPR.yearwise(res,y,m)];
+    const grids=[MPR.hindi(res,y,m,officer),MPR.english(res,y,m),MPR.yearwise(res,y,m)];if($('x1').checked)grids.push(MPR.sectionwise(res,y,m));if($('x2').checked)grids.push(MPR.secyear(res,y,m));if($('x3').checked)grids.push(MPR.yearclass(res,y,m));
     const sel=[...document.querySelectorAll('#cm input:checked')].map(i=>i.value).sort();if(!sel.length)sel.push(rm);const cal=sel.map(k=>{const[cy,cm]=k.split('-').map(Number);return MPR.calendar(res,cy,cm,hol,today)});
     OUT={res,y,m,grids,cal,ex,hol,op,disp};
     $('sheets').innerHTML=[...grids,...cal].map(g=>'<div class="pv pg">'+gridHTML(g)+'</div>').join('');

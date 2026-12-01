@@ -43,7 +43,7 @@ section{box-shadow:0 1px 2px rgba(20,30,50,.06)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="fb.js"></script><script src="core.js"></script><script src="mprcore.js?v=20261201"></script></head><body>
+<script src="fb.js"></script><script src="core.js"></script><script src="mprcore.js?v=20261201b"></script></head><body>
 <div id="login"></div>
 <div class="wrap" id="app" hidden>
  <div class="top"><div class="in"><div><h1>सहायक कलेक्टर (फ़ास्ट ट्रैक), निवाई</h1><div class="sub">मासिक प्रगति रिपोर्ट (MPR) और पेशी कैलेंडर जनरेटर</div></div><div class="row"><a class="b" href="admin.html" style="text-decoration:none">← एडमिन</a><span class="sub" id="me"></span><button class="b" id="out">लॉग आउट</button></div></div></div>
@@ -60,6 +60,7 @@ section{box-shadow:0 1px 2px rgba(20,30,50,.06)}
   <p class="m" id="ob">…</p>
   <div class="g"><div><label for="o1">दावे</label><input id="o1" type="number" min="0"></div><div><label for="o2">प्रार्थना पत्र</label><input id="o2" type="number" min="0"></div><div><label for="o3">इजराय</label><input id="o3" type="number" min="0"></div>
   <div><label for="grp">निस्तारण किस कॉलम में गिनें</label><select id="grp"><option>बहु पक्षीय</option><option>एक पक्षीय</option><option>स्था0</option></select></div>
+  <div><label for="fm">दायर की गणना</label><select id="fm"><option value="derived">शेष + निस्तारण − बकाया (Pending फ़ाइल के अनुसार)</option><option value="inst">केवल इसी माह की संस्थापन तिथि वाली फाइलें</option></select></div>
   <div><label for="off">भ्रमण वाले अधिकारी का नाम</label><input id="off" type="text"></div></div>
  </section>
 
@@ -146,13 +147,13 @@ function gridSheet(wb,g){const ws=wb.addWorksheet(g.title,{pageSetup:{orientatio
     if(row.some(c=>c.rot))ws.getRow(ri+1).height=100});return ws}
 function tableSheet(wb,name,head,rows,widths){const ws=wb.addWorksheet(name);ws.addRow(head).font={bold:true};rows.forEach(r=>ws.addRow(r));widths.forEach((w,i)=>ws.getColumn(i+1).width=w);ws.views=[{state:'frozen',ySplit:1}];return ws}
 /* ---------- generate ---------- */
-$('gen').onclick=async()=>{if(MPR.ver!=='20261201')return log('त्रुटि: GitHub पर mprcore.js पुरानी है (नई में शेष = बकाया + दायर − निस्तारण है)। नई mprcore.js upload करें, फिर Ctrl+Shift+R से पेज रीफ़्रेश करें।');const fp=$('fp').files[0],fd=$('fd').files[0],rm=$('rm').value;
+$('gen').onclick=async()=>{if(MPR.ver!=='20261201b')return log('त्रुटि: GitHub पर mprcore.js पुरानी है (नई में शेष = बकाया + दायर − निस्तारण है)। नई mprcore.js upload करें, फिर Ctrl+Shift+R से पेज रीफ़्रेश करें।');const fp=$('fp').files[0],fd=$('fd').files[0],rm=$('rm').value;
   if(!fp||!fd||!rm)return log('Pending फ़ाइल, निस्तारण फ़ाइल और रिपोर्ट का माह चुनें।');
   $('gen').disabled=true;$('chk').innerHTML='';$('kpi').hidden=true;
   try{const[y,m]=rm.split('-').map(Number);const ex=new Set($('ex').value.split('\n').map(x=>x.trim()).filter(Boolean));
     const op={'दावे':+$('o1').value||0,'प्रार्थना पत्र':+$('o2').value||0,'इजराय':+$('o3').value||0};
     log('फ़ाइलें पढ़ रहे हैं…');const pend=(PREAD&&PREAD.f===fp)?PREAD.rows:Core.parseList(await fp.text()),disp=Core.parseDisposal(await fd.arrayBuffer());
-    const res=MPR.compute({pend,disp,hist:HIST,ex,y,m,opening:op,group:$('grp').value,ageDate:$('ad').value||''});
+    const res=MPR.compute({pend,disp,hist:HIST,ex,y,m,opening:op,group:$('grp').value,ageDate:$('ad').value||'',filed:$('fm').value});
     const hol=parseHol($('hol').value),today=new Date(Date.now()+5.5*36e5).toISOString().slice(0,10),officer=$('off').value;
     const grids=[MPR.hindi(res,y,m,officer),MPR.english(res,y,m),MPR.yearwise(res,y,m)];if($('x3').checked)grids.push(MPR.yearclass(res,y,m));
     const sel=[...document.querySelectorAll('#cm input:checked')].map(i=>i.value).sort();if(!sel.length)sel.push(rm);const cal=sel.map(k=>{const[cy,cm]=k.split('-').map(Number);return MPR.calendar(res,cy,cm,hol,today)});
@@ -160,7 +161,7 @@ $('gen').onclick=async()=>{if(MPR.ver!=='20261201')return log('त्रुट�
     $('sheets').innerHTML=[...grids,...cal].map(g=>'<div class="pv pg">'+gridHTML(g)+'</div>').join('');
     /* checks */
     const R=res.R,T=f=>MPR.tot(R,f),ch=[];const add=(ok,t)=>ch.push(`<div class="${ok?'ok':'wn'}">${ok?'✔':'⚠'} ${esc(t)}</div>`);
-    add(true,`बकाया ${T('C')} + दायर ${T('D')} = योग ${T('E')}; निस्तारण ${T('I')}; शेष ${T('S')}`);
+    add(true,`बकाया ${T('C')} + दायर ${T('D')} = योग ${T('E')}; निस्तारण ${T('I')}; शेष ${T('S')}`);if($('fm').value==='derived'){const fi=T('F');add(fi===T('D'),`दायर ${T('D')} शेष से निकाला गया है; इसी माह की संस्थापन तिथि वाली फाइलें ${fi} हैं`+(fi===T('D')?'':' — अंतर पिछले माह के शेष और Pending फ़ाइल के अंतर का है'));MPR.CLS.forEach(c=>{if(R[c].D<0)add(false,`${c}: दायर ऋणात्मक (${R[c].D}) — बकाया जाँचें`)})}
     const ag=T(r=>r.age.reduce((a,b)=>a+b,0));add(ag===T('S'),ag===T('S')?'आयु-विवरण का जोड़ = शेष':`आयु-विवरण का जोड़ (${ag}) शेष (${T('S')}) से अलग है। शेष = बकाया + दायर − निस्तारण है, जबकि आयु-विवरण Pending फ़ाइल के वास्तविक प्रकरणों का है।`);add(grids[2].total===ag,'वर्षवार शेष का जोड़ = आयु-विवरण का जोड़ (Pending फ़ाइल के प्रकरण)');
     const gp=MPR.CLS.filter(c=>R[c].gap!==0);
     if(gp.length){add(false,'दायर RRCMS की संस्थापन तिथि (इसी माह) से गिना गया है। बकाया + दायर − निस्तारण ≠ शेष: '+gp.map(c=>`${c} ${R[c].gap>0?'+':''}${R[c].gap}`).join(', ')+' का अंतर है। यानी पिछले माह के शेष और इस फ़ाइल के वास्तविक Pending में अंतर है।');

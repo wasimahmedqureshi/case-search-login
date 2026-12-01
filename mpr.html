@@ -160,8 +160,8 @@ $('gen').onclick=async()=>{if(typeof MPR.sectionwise!=='function')return log('�
     $('sheets').innerHTML=[...grids,...cal].map(g=>'<div class="pv pg">'+gridHTML(g)+'</div>').join('');
     /* checks */
     const R=res.R,T=f=>MPR.tot(R,f),ch=[];const add=(ok,t)=>ch.push(`<div class="${ok?'ok':'wn'}">${ok?'✔':'⚠'} ${esc(t)}</div>`);
-    add(true,`बकाया ${T('C')} + दायर ${T('D')} = योग ${T('E')}; निस्तारण ${T('I')}; शेष ${T('L')}`);
-    add(T(r=>r.age.reduce((a,b)=>a+b,0))===T('L'),'आयु-विवरण का जोड़ = शेष');add(grids[2].total===T('L'),'वर्षवार शेष का जोड़ = शेष');
+    add(true,`बकाया ${T('C')} + दायर ${T('D')} = योग ${T('E')}; निस्तारण ${T('I')}; शेष ${T('S')}`);
+    const ag=T(r=>r.age.reduce((a,b)=>a+b,0));add(ag===T('S'),ag===T('S')?'आयु-विवरण का जोड़ = शेष':`आयु-विवरण का जोड़ (${ag}) शेष (${T('S')}) से अलग है। शेष = बकाया + दायर − निस्तारण है, जबकि आयु-विवरण Pending फ़ाइल के वास्तविक प्रकरणों का है।`);add(grids[2].total===ag,'वर्षवार शेष का जोड़ = आयु-विवरण का जोड़ (Pending फ़ाइल के प्रकरण)');
     const gp=MPR.CLS.filter(c=>R[c].gap!==0);
     if(gp.length){add(false,'दायर RRCMS की संस्थापन तिथि (इसी माह) से गिना गया है। बकाया + दायर − निस्तारण ≠ शेष: '+gp.map(c=>`${c} ${R[c].gap>0?'+':''}${R[c].gap}`).join(', ')+' का अंतर है। यानी पिछले माह के शेष और इस फ़ाइल के वास्तविक Pending में अंतर है।');
       ch.push('<div><button class="b" id="fixop" type="button">बकाया को वास्तविक आँकड़ों से सुधारें ('+MPR.CLS.map(c=>R[c].C+R[c].gap).join(' / ')+') और दोबारा बनाएँ</button></div>')}else add(true,'बकाया + दायर − निस्तारण = शेष (मेल खाता है)');
@@ -170,7 +170,7 @@ $('gen').onclick=async()=>{if(typeof MPR.sectionwise!=='function')return log('�
     add(true,`Pending फ़ाइल में ${pend.length} पंक्तियाँ, हटाए गए ${res.excluded}, शेष में गिने ${res.pending.length}; इस माह के निस्तारण ${res.dis.length}`);
     const nh=res.pending.filter(x=>!x.hd).length;if(nh)add(false,`${nh} pending प्रकरणों में अगली पेशी तिथि नहीं है`);
     cal.forEach(g=>g.flagged.forEach(([d,n])=>add(false,`${d} को अवकाश है पर ${n} प्रकरणों की पेशी दर्ज है`)));
-    $('chk').innerHTML=ch.join('');const fx=$('fixop');if(fx)fx.onclick=()=>{const o=[$('o1'),$('o2'),$('o3')];MPR.CLS.forEach((c,i)=>o[i].value=R[c].C+R[c].gap);$('gen').click()};$('kpi').hidden=false;$('kpi').innerHTML=[['बकाया',T('C')],['दायर (इसी माह की संस्थापना)',T('D')],['निस्तारण',T('I')],['शेष',T('L')],['5 वर्ष से पुराने (शेष)',T(r=>r.age[5]+r.age[6])]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
+    $('chk').innerHTML=ch.join('');const fx=$('fixop');if(fx)fx.onclick=()=>{const o=[$('o1'),$('o2'),$('o3')];MPR.CLS.forEach((c,i)=>o[i].value=R[c].C+R[c].gap);$('gen').click()};$('kpi').hidden=false;$('kpi').innerHTML=[['बकाया',T('C')],['दायर (इसी माह की संस्थापना)',T('D')],['निस्तारण',T('I')],['शेष',T('S')],['5 वर्ष से पुराने (शेष)',T(r=>r.age[5]+r.age[6])]].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
     if(HIST&&$('sh').checked){const u=Core.uniq(HIST);log('इतिहास सहेज रहे हैं…');await writeChunks('cs_history','h',u,{});log('इतिहास सहेजा ('+u.length+' प्रकरण)।')}
     $('xl').disabled=$('pr').disabled=$('sv').disabled=false;log('रिपोर्ट तैयार — नीचे देखें, फिर Excel डाउनलोड या PDF/प्रिंट करें।');
     $('sheets').scrollIntoView({behavior:'smooth'});
@@ -205,9 +205,9 @@ $('xl').onclick=async()=>{if(!OUT)return;const{res,y,m,grids,cal,ex,disp}=OUT;co
   const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download=`MPR_${MPR.EM[m-1]}_${y}.xlsx`;document.body.appendChild(a);a.click();a.remove();log('Excel तैयार: '+a.download)};
 $('sv').onclick=async()=>{if(!OUT)return;const R=OUT.res.R,k=MPR.ym(OUT.y,OUT.m);
-  if(!confirm(k+' का शेष (दावे '+R['दावे'].L+', प्रार्थना पत्र '+R['प्रार्थना पत्र'].L+', इजराय '+R['इजराय'].L+') अगले माह के बकाया के रूप में सहेजें?'))return;
-  CFG.months[k]={d:R['दावे'].L,p:R['प्रार्थना पत्र'].L,e:R['इजराय'].L};CFG.holidays=$('hol').value;CFG.officer=$('off').value;
-  try{await db.collection('cs_admin').doc('mpr').set(CFG);log('सहेजा: '+k+' का शेष '+(R['दावे'].L+R['प्रार्थना पत्र'].L+R['इजराय'].L)+'। अगले माह की रिपोर्ट में यही बकाया आएगा।')}catch(e){log('त्रुटि: '+errText(e))}};
+  if(!confirm(k+' का शेष (दावे '+R['दावे'].S+', प्रार्थना पत्र '+R['प्रार्थना पत्र'].S+', इजराय '+R['इजराय'].S+') अगले माह के बकाया के रूप में सहेजें?'))return;
+  CFG.months[k]={d:R['दावे'].S,p:R['प्रार्थना पत्र'].S,e:R['इजराय'].S};CFG.holidays=$('hol').value;CFG.officer=$('off').value;
+  try{await db.collection('cs_admin').doc('mpr').set(CFG);log('सहेजा: '+k+' का शेष '+(R['दावे'].S+R['प्रार्थना पत्र'].S+R['इजराय'].S)+'। अगले माह की रिपोर्ट में यही बकाया आएगा।')}catch(e){log('त्रुटि: '+errText(e))}};
 $('hol').onchange=$('off').onchange=async()=>{CFG.holidays=$('hol').value;CFG.officer=$('off').value;try{await db.collection('cs_admin').doc('mpr').set(CFG,{merge:true})}catch(e){}};
 $('ex').onchange=async()=>{const l=$('ex').value.split('\n').map(x=>x.trim()).filter(Boolean);EX=new Set(l);try{await db.collection('cs_admin').doc('excluded').set({list:l});log('हटाने की सूची सहेजी ('+l.length+')।')}catch(e){log('त्रुटि: '+errText(e))}};
 $('out').onclick=()=>auth.signOut();

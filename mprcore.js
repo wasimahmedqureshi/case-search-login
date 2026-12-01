@@ -125,5 +125,5 @@ function calendar(res,y,m,hol,today){const H=[],N=lastDay(y,m);let tot=0,days=0;
     H.push(top);H.push(bot)}
   H.push([C('हरा = आगामी पेशी | पीला = तिथि निकल गई, फिर भी लम्बित | धूसर = शनि/रवि/राजकीय अवकाश | लाल = अवकाश के दिन दर्ज पेशी (अगली तारीख़ बदलनी होगी)',{cs:7,nb:1,sm:1,al:'l',wrap:1})]);
   return{title:`${EM[m-1]} ${y}`,rows:H,widths:[17,17,17,17,17,17,17],land:1,total:tot,days,flagged}}
-return{sectionwise,secyear,yearclass,secList,CLS,HM,EM,pad,lastDay,dm,compute,tot,hindi,english,yearwise,calendar,ym}})();
+return{ver:'20261201',sectionwise,secyear,yearclass,secList,CLS,HM,EM,pad,lastDay,dm,compute,tot,hindi,english,yearwise,calendar,ym}})();
 if(typeof module!=='undefined')module.exports=MPR;

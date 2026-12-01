@@ -43,7 +43,7 @@ section{box-shadow:0 1px 2px rgba(20,30,50,.06)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="fb.js"></script><script src="core.js"></script><script src="mprcore.js?v=20261127"></script></head><body>
+<script src="fb.js"></script><script src="core.js"></script><script src="mprcore.js?v=20261201"></script></head><body>
 <div id="login"></div>
 <div class="wrap" id="app" hidden>
  <div class="top"><div class="in"><div><h1>सहायक कलेक्टर (फ़ास्ट ट्रैक), निवाई</h1><div class="sub">मासिक प्रगति रिपोर्ट (MPR) और पेशी कैलेंडर जनरेटर</div></div><div class="row"><a class="b" href="admin.html" style="text-decoration:none">← एडमिन</a><span class="sub" id="me"></span><button class="b" id="out">लॉग आउट</button></div></div></div>
@@ -146,7 +146,7 @@ function gridSheet(wb,g){const ws=wb.addWorksheet(g.title,{pageSetup:{orientatio
     if(row.some(c=>c.rot))ws.getRow(ri+1).height=100});return ws}
 function tableSheet(wb,name,head,rows,widths){const ws=wb.addWorksheet(name);ws.addRow(head).font={bold:true};rows.forEach(r=>ws.addRow(r));widths.forEach((w,i)=>ws.getColumn(i+1).width=w);ws.views=[{state:'frozen',ySplit:1}];return ws}
 /* ---------- generate ---------- */
-$('gen').onclick=async()=>{if(typeof MPR.sectionwise!=='function')return log('त्रुटि: GitHub पर mprcore.js पुरानी है। नई mprcore.js upload करें, फिर Ctrl+Shift+R से पेज रीफ़्रेश करें।');const fp=$('fp').files[0],fd=$('fd').files[0],rm=$('rm').value;
+$('gen').onclick=async()=>{if(MPR.ver!=='20261201')return log('त्रुटि: GitHub पर mprcore.js पुरानी है (नई में शेष = बकाया + दायर − निस्तारण है)। नई mprcore.js upload करें, फिर Ctrl+Shift+R से पेज रीफ़्रेश करें।');const fp=$('fp').files[0],fd=$('fd').files[0],rm=$('rm').value;
   if(!fp||!fd||!rm)return log('Pending फ़ाइल, निस्तारण फ़ाइल और रिपोर्ट का माह चुनें।');
   $('gen').disabled=true;$('chk').innerHTML='';$('kpi').hidden=true;
   try{const[y,m]=rm.split('-').map(Number);const ex=new Set($('ex').value.split('\n').map(x=>x.trim()).filter(Boolean));

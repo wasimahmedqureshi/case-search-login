@@ -26,7 +26,7 @@ function compute(o){
     if(!i){miss.push(x);continue}if(dm(i,x.dd)>=60)r.M++}
   const years={};
   for(const x of pending){const r=R[x.k];r.L++;const i=inst(x);if(i>=start&&i<=end)r.F++;if(i){r.age[bP(dm(i,age))]++;const y=i.slice(0,4);years[y]=(years[y]||0)+1}else years['?']=(years['?']||0)+1}
-  CLS.forEach(c=>{const r=R[c];r.I=r.gr['एक पक्षीय']+r.gr['बहु पक्षीय']+r.gr['स्था0'];r.D=r.F;r.E=r.C+r.D;r.S=r.E-r.I;r.gap=r.L-r.S;r.J=STD[c];r.K=r.J?r.I/r.J:0});
+  CLS.forEach(c=>{const r=R[c];r.I=r.gr['एक पक्षीय']+r.gr['बहु पक्षीय']+r.gr['स्था0'];if(o.filed==='inst'){r.D=r.F;r.E=r.C+r.D;r.S=r.E-r.I}else{r.D=r.L+r.I-r.C;r.E=r.C+r.D;r.S=r.L}r.gap=r.L-r.S;r.J=STD[c];r.K=r.J?r.I/r.J:0});
   /* english statement: disposal ageing */
   const dAge={GT5:0,'3-5':0,'2-3':0,'1-2':0,LT1:0};for(const x of dis){const i=inst(x);if(i)dAge[bD(dm(i,x.dd))]++}
   /* hearing counts */
@@ -125,5 +125,5 @@ function calendar(res,y,m,hol,today){const H=[],N=lastDay(y,m);let tot=0,days=0;
     H.push(top);H.push(bot)}
   H.push([C('हरा = आगामी पेशी | पीला = तिथि निकल गई, फिर भी लम्बित | धूसर = शनि/रवि/राजकीय अवकाश | लाल = अवकाश के दिन दर्ज पेशी (अगली तारीख़ बदलनी होगी)',{cs:7,nb:1,sm:1,al:'l',wrap:1})]);
   return{title:`${EM[m-1]} ${y}`,rows:H,widths:[17,17,17,17,17,17,17],land:1,total:tot,days,flagged}}
-return{ver:'20261201',sectionwise,secyear,yearclass,secList,CLS,HM,EM,pad,lastDay,dm,compute,tot,hindi,english,yearwise,calendar,ym}})();
+return{ver:'20261201b',sectionwise,secyear,yearclass,secList,CLS,HM,EM,pad,lastDay,dm,compute,tot,hindi,english,yearwise,calendar,ym}})();
 if(typeof module!=='undefined')module.exports=MPR;

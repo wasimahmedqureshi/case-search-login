@@ -26,7 +26,7 @@ function compute(o){
     if(!i){miss.push(x);continue}if(dm(i,x.dd)>=60)r.M++}
   const years={};
   for(const x of pending){const r=R[x.k];r.L++;const i=inst(x);if(i>=start&&i<=end)r.F++;if(i){r.age[bP(dm(i,age))]++;const y=i.slice(0,4);years[y]=(years[y]||0)+1}else years['?']=(years['?']||0)+1}
-  CLS.forEach(c=>{const r=R[c];r.I=r.gr['एक पक्षीय']+r.gr['बहु पक्षीय']+r.gr['स्था0'];r.D=r.F;r.E=r.C+r.D;r.gap=r.L+r.I-r.E;r.J=STD[c];r.K=r.J?r.I/r.J:0});
+  CLS.forEach(c=>{const r=R[c];r.I=r.gr['एक पक्षीय']+r.gr['बहु पक्षीय']+r.gr['स्था0'];r.D=r.F;r.E=r.C+r.D;r.S=r.E-r.I;r.gap=r.L-r.S;r.J=STD[c];r.K=r.J?r.I/r.J:0});
   /* english statement: disposal ageing */
   const dAge={GT5:0,'3-5':0,'2-3':0,'1-2':0,LT1:0};for(const x of dis){const i=inst(x);if(i)dAge[bD(dm(i,x.dd))]++}
   /* hearing counts */
@@ -42,9 +42,9 @@ function hindi(res,y,m,officer){const R=res.R,H=[];
   H.push([C('क्र0सं0',{rs:2,b:1}),C('किस्म मुकदमात',{rs:2,b:1}),C('बकाया',{rs:2,b:1}),C('दायर',{rs:2,b:1}),C('योग',{rs:2,b:1}),C('इस अवधि में निस्तारण',{cs:4,b:1}),C('निर्धारित मापदण्ड',{rs:2,b:1}),C('निस्तारण का प्रतिशत',{rs:2,b:1}),C('शेष',{rs:2,b:1}),C('5 वर्ष से अधिक पुराने निस्तारित प्रकरण',{rs:2,b:1}),C('शेष रहे प्रकरणों का विवरण',{cs:7,b:1})]);
   H.push([C('एक पक्षीय',{b:1}),C('बहु पक्षीय',{b:1}),C('स्था0',{b:1}),C('योग',{b:1}),h('6 माह से कम'),h('6 माह से ऊपर 1 वर्ष'),h('1 वर्ष से 2 वर्ष तक'),h('2 वर्ष से 3 वर्ष तक'),h('3 वर्ष से 5 वर्ष तक'),h('5 वर्ष से अधिक'),h('10 वर्ष से अधिक')]);
   const pc=v=>Math.round(v*100)+'%';
-  CLS.forEach((c,i)=>{const r=R[c];H.push([C(i+1),C(c),C(r.C),C(r.D),C(r.E),C(r.gr['एक पक्षीय']),C(r.gr['बहु पक्षीय']),C(r.gr['स्था0']),C(r.I),C(r.J),C(pc(r.K)),C(r.L),C(r.M),...r.age.map(v=>C(v))])});
+  CLS.forEach((c,i)=>{const r=R[c];H.push([C(i+1),C(c),C(r.C),C(r.D),C(r.E),C(r.gr['एक पक्षीय']),C(r.gr['बहु पक्षीय']),C(r.gr['स्था0']),C(r.I),C(r.J),C(pc(r.K)),C(r.S),C(r.M),...r.age.map(v=>C(v))])});
   const T=f=>tot(R,f);const TI=T('I'),TJ=T('J');
-  H.push([C(''),C('योग',{b:1}),C(T('C'),{b:1}),C(T('D'),{b:1}),C(T('E'),{b:1}),C(T(r=>r.gr['एक पक्षीय']),{b:1}),C(T(r=>r.gr['बहु पक्षीय']),{b:1}),C(T(r=>r.gr['स्था0']),{b:1}),C(TI,{b:1}),C(TJ,{b:1}),C(pc(TJ?TI/TJ:0),{b:1}),C(T('L'),{b:1}),C(T('M'),{b:1}),...[0,1,2,3,4,5,6].map(k=>C(T(r=>r.age[k]),{b:1}))]);
+  H.push([C(''),C('योग',{b:1}),C(T('C'),{b:1}),C(T('D'),{b:1}),C(T('E'),{b:1}),C(T(r=>r.gr['एक पक्षीय']),{b:1}),C(T(r=>r.gr['बहु पक्षीय']),{b:1}),C(T(r=>r.gr['स्था0']),{b:1}),C(TI,{b:1}),C(TJ,{b:1}),C(pc(TJ?TI/TJ:0),{b:1}),C(T('S'),{b:1}),C(T('M'),{b:1}),...[0,1,2,3,4,5,6].map(k=>C(T(r=>r.age[k]),{b:1}))]);
   H.push([C('',{cs:20,nb:1})]);
   H.push([C('भ्रमण संबंधी सूचना',{cs:6,nb:1,al:'l'})]);
   H.push([C('नाम अधिकारी',{cs:3,rs:2,b:1}),C('भ्रमण का विवरण',{cs:17,b:1})]);
@@ -64,7 +64,7 @@ function english(res,y,m){const R=res.R,T=f=>tot(R,f),a=res.dAge,ag=k=>T(r=>r.ag
   H.push([C('Name of court',{rs:3,b:1}),C('Pendency in blancing',{rs:3,b:1}),C('Original institution',{rs:3,b:1}),C('by transfer',{rs:3,b:1}),C('Total case total of col. 2 to 4',{rs:3,b:1}),C('DISPOSAL',{cs:8,b:1}),C('Total balance',{rs:3,b:1}),C('BALANCE',{cs:5,b:1}),C('Remarks',{rs:3,b:1})]);
   H.push([C('actual disposal',{rs:2,b:1}),C('disposal by transfer',{rs:2,b:1}),C('Total disposal',{rs:2,b:1}),C('Age of disposed cases',{cs:5,b:1}),C('over 5 years\n(older than 5 yrs)',{rs:2,b:1}),C('over 3 years\n(3 to 5 yrs)',{rs:2,b:1}),C('over 2 years\n(2 to 3 yrs)',{rs:2,b:1}),C('over 1 years\n(1 to 2 yrs)',{rs:2,b:1}),C('less than 1 year',{rs:2,b:1})]);
   H.push([hd('over 5 year\n(older than 5 yrs)'),hd('over 3 year\n(3 to 5 yrs)'),hd('over 2 year\n(2 to 3 yrs)'),hd('over 1 year\n(1 to 2 yrs)'),hd('less than 1 year')]);
-  H.push([C('सहायक कलक्टर (फास्ट ट्रेक) निवाई',{al:'l'}),C(T('C')),C(T('D')),C(0),C(T('E')),C(T('I')),C(0),C(T('I')),C(a.GT5),C(a['3-5']),C(a['2-3']),C(a['1-2']),C(a.LT1),C(T('L')),C(ag(5)+ag(6)),C(ag(4)),C(ag(3)),C(ag(2)),C(ag(0)+ag(1)),C('संलग्न सूची')]);
+  H.push([C('सहायक कलक्टर (फास्ट ट्रेक) निवाई',{al:'l'}),C(T('C')),C(T('D')),C(0),C(T('E')),C(T('I')),C(0),C(T('I')),C(a.GT5),C(a['3-5']),C(a['2-3']),C(a['1-2']),C(a.LT1),C(T('S')),C(ag(5)+ag(6)),C(ag(4)),C(ag(3)),C(ag(2)),C(ag(0)+ag(1)),C('संलग्न सूची')]);
   H.push([C('',{cs:20,nb:1})],[C('',{cs:20,nb:1})],[C('',{cs:14,nb:1}),C('सहायक कलेक्टर (फास्ट ट्रेक)',{cs:6,b:1,nb:1})],[C('',{cs:14,nb:1}),C('निवाई',{cs:6,b:1,nb:1})]);
   return{title:'Monthly Statement',rows:H,widths:[24,10,10,9,12,10,10,10,9,9,9,9,9,10,10,9,9,9,9,12],land:1}}
 function yearwise(res,y,m){const ys=Object.keys(res.years).sort();let n=0;

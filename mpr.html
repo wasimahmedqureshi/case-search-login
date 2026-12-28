@@ -98,6 +98,8 @@ async function writeChunks(col,prefix,recs,extra){
   const b=db.batch();parts.forEach((p,i)=>b.set(db.collection(col).doc(prefix+'__'+i),{...extra,idx:i,recs:p}));
   old.forEach(d=>{if(!keep.has(d.id))b.delete(d.ref)});await b.commit();return parts.length}
 async function readChunks(col,prefix){const s=await idRange(col,prefix);const a=[];s.forEach(d=>a.push(d.data()));a.sort((x,y)=>x.idx-y.idx);return a.flatMap(x=>x.recs)}
+/* अधिकारिक (अंतिम) शेष: इन माहों का शेष अगले माह का बकाया बनता है। Firestore की सहेजी संख्या से ऊपर माना जाता है। */
+const OFFICIAL={'2026-09':{d:574,p:385,e:31},'2026-10':{d:550,p:363,e:29},'2026-11':{d:556,p:367,e:29}};
 const SEED_HOL='2026-11-08 दीपावली\n2026-11-09 गोवर्धन पूजा\n2026-11-11 भाईदूज\n2026-11-24 गुरुनानक जयन्ती\n2026-12-25 क्रिसमस\n2027-01-26 गणतंत्र दिवस';
 async function loadAll(){
   const recs=await readChunks('cs_history','h');HIST=new Map();for(const x of recs)for(const k of new Set([x.n,x.g,x.r]))if(k)HIST.set(k,x);
@@ -105,6 +107,9 @@ async function loadAll(){
   const c=await db.collection('cs_admin').doc('mpr').get();
   if(c.exists)CFG=Object.assign({months:{},holidays:'',officer:''},c.data());
   else{CFG={months:{'2026-09':{d:574,p:385,e:31},'2026-10':{d:550,p:363,e:29}},holidays:SEED_HOL,officer:'श्रीमति मनस्वी नरेश'};await db.collection('cs_admin').doc('mpr').set(CFG)}
+  let ch=false;for(const k in OFFICIAL){const o=CFG.months[k],n=OFFICIAL[k];if(!o||o.d!==n.d||o.p!==n.p||o.e!==n.e){CFG.months[k]=n;ch=true}}
+  if(ch){try{await db.collection('cs_admin').doc('mpr').set(CFG)}catch(e){}}
+  if(!/2026-12-25/.test(CFG.holidays||''))CFG.holidays=(CFG.holidays?CFG.holidays+'\n':'')+'2026-12-25 क्रिसमस';
   $('hol').value=CFG.holidays||'';$('off').value=CFG.officer||'';log('इतिहास में '+Core.uniq(HIST).length+' प्रकरण, '+EX.size+' हटाए जाने वाले प्रकरण।');setOpening()}
 function prevYM(v){const[y,m]=v.split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+MPR.pad(m-1)}
 function nextYM(v){const[y,m]=v.split('-').map(Number);return m===12?(y+1)+'-01':y+'-'+MPR.pad(m+1)}

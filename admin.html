@@ -31,7 +31,7 @@ table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--li
 <script src="fb.js"></script><script src="core.js"></script></head><body>
 <div id="login"></div>
 <div class="wrap" id="app" hidden>
- <div class="row" style="justify-content:space-between"><h1>एडमिन · निवाई केस खोज</h1><span class="m"><span id="me"></span> <button class="b" id="out">लॉग आउट</button></span></div>
+ <div class="row" style="justify-content:space-between"><h1>एडमिन · निवाई केस खोज</h1><a class="b p" href="mpr.html" style="text-decoration:none;display:inline-block">MPR जनरेटर →</a><span class="m"><span id="me"></span> <button class="b" id="out">लॉग आउट</button></span></div>
 
  <section><h2>1. नई सूची अपलोड करें</h2>
   <p class="m">MPR की pending .xls फ़ाइल और update_disposal.xlsx चुनें। फ़ाइलें आपके ब्राउज़र में ही पढ़ी जाती हैं; केवल तैयार डेटा Firebase में जाता है। इसके बाद पोर्टल खोलने वाला हर व्यक्ति यही सूची देखता है।</p>
@@ -69,6 +69,11 @@ table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--li
   <div class="row"><input id="fm" type="file" accept=".xls,.xlsx"><button class="b p" id="mimp">मैनुअल सूची प्रकाशित करें</button></div>
  </section>
 
+ <section><h2>7. पिछली पेशी जोड़ें (पुरानी Pending फ़ाइल से)</h2>
+  <p class="m">पोर्टल पर हर प्रकरण के साथ <b>पिछली पेशी</b> दिखाने के लिए। अब से हर नई सूची (सेक्शन 1) डालने पर पिछली पेशी अपने-आप जुड़ती है। जो पहले की सूचियाँ हैं उनके लिए यहाँ <b>पुरानी Pending MPR फ़ाइल</b> चुनें (जैसे पिछले माह की)। जिन प्रकरणों की तारीख़ उस फ़ाइल के बाद बदली है, उनकी पुरानी तारीख़ पिछली पेशी बन जाएगी। कई फ़ाइलें हों तो पुरानी से नई के क्रम में एक-एक करके चलाएँ।</p>
+  <div class="row"><input id="fo" type="file" accept=".xls,.html,.htm"><button class="b p" id="oimp">पिछली पेशी जोड़ें</button></div>
+ </section>
+
  <section><h2>स्थिति</h2><div id="log" aria-live="polite"></div></section>
 </div>
 <script>
@@ -101,6 +106,11 @@ $('pub').onclick=async()=>{const fp=$('fp').files[0],fd=$('fd').files[0],asof=$(
     log(`Pending ${kept.length} (हटाए: ${rows.length-kept.length}), निस्तारित ${res.disposed.length}`+(res.nf?`, ${res.nf} निस्तारित प्रकरणों की पुरानी details नहीं मिलीं`:''));
     if(res.clash.length)log('चेतावनी: ये प्रकरण pending और निस्तारण दोनों में हैं: '+res.clash.join(', '));
     await saveHist();log('इतिहास सहेजा।');
+    let oldMap=new Map();try{for(const o of await readChunks('cs_data','c'))for(const k of new Set([o.n,o.g,o.r]))if(k)oldMap.set(k,o)}catch(e){log('पुरानी सूची नहीं पढ़ सकी: '+errText(e))}
+    let phn=0;for(const x of kept){let o=null;for(const k of [x.n,x.g,x.r])if(k&&oldMap.has(k)){o=oldMap.get(k);break}
+      if(o&&o.s==='P'){let p=o.ph||'';if(o.hd&&x.hd&&o.hd!==x.hd&&o.hd<x.hd)p=o.hd;if(p&&p!==x.hd){x.ph=p;phn++}}}
+    for(const x of res.disposed){let o=null;for(const k of [x.n,x.g,x.r])if(k&&oldMap.has(k)){o=oldMap.get(k);break}if(o&&o.ph&&!x.ph)x.ph=o.ph}
+    log('पिछली पेशी जुड़ी: '+phn+' प्रकरण');
     const built=new Date().toISOString().slice(0,10);const n=await writeChunks('cs_data','c',kept.concat(res.disposed),{asof,built});
     log('प्रकाशित: '+(kept.length+res.disposed.length)+' प्रकरण ('+n+' भागों में)। अब पोर्टल पर नई सूची दिखेगी।');
   }catch(e){log('त्रुटि: '+errText(e))}finally{$('pub').disabled=false}};
@@ -117,6 +127,19 @@ $('mimp').onclick=async()=>{const f=$('fm').files[0];if(!f)return log('मैन
     const n=await writeChunks('cs_archive','m',recs,{built:new Date().toISOString().slice(0,10)});
     log('प्रकाशित: '+recs.length+' पुराने निस्तारित प्रकरण ('+n+' भागों में)। पोर्टल पर अब ये दिखेंगे।');
   }catch(e){log('त्रुटि: '+errText(e))}finally{$('mimp').disabled=false}};
+$('oimp').onclick=async()=>{const f=$('fo').files[0];if(!f)return log('पुरानी Pending MPR फ़ाइल चुनें।');
+  $('oimp').disabled=true;
+  try{log('पुरानी फ़ाइल पढ़ रहे हैं…');const rows=Core.parseList(await f.text());const om=new Map();
+    for(const r of rows)if(r.hd)for(const k of new Set([r.n,r.g,r.r]))if(k)om.set(k,r.hd);
+    const snap=await idRange('cs_data','c');if(snap.empty)return log('पोर्टल पर अभी कोई सूची प्रकाशित नहीं है।');
+    const docs=[];snap.forEach(d=>docs.push(d.data()));docs.sort((a,b)=>a.idx-b.idx);
+    const recs=docs.flatMap(x=>x.recs);let n=0;
+    for(const x of recs){if(x.s!=='P'||!x.hd)continue;let h='';for(const k of [x.n,x.g,x.r])if(k&&om.has(k)){h=om.get(k);break}
+      if(h&&h<x.hd&&(!x.ph||h>x.ph)){x.ph=h;n++}}
+    const asof=docs.reduce((a,x)=>(x.asof||'')>a?x.asof:a,''),built=new Date().toISOString().slice(0,10);
+    await writeChunks('cs_data','c',recs,{asof,built});
+    log('पिछली पेशी जुड़ी: '+n+' प्रकरण (कुल '+recs.length+' में से)। पोर्टल पर अब दिखेगी।');
+  }catch(e){log('त्रुटि: '+errText(e))}finally{$('oimp').disabled=false}};
 /* visitors log */
 const ts=v=>v&&v.toDate?v.toDate().toLocaleString('en-GB',{timeZone:'Asia/Kolkata'}):'';
 function renderVis(){const q=$('vq').value.trim().toLowerCase();const tb=$('vlist');tb.innerHTML='';let n=0;

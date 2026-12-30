@@ -57,6 +57,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible,summary:focus-visib
 .pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.75rem;white-space:nowrap;background:var(--info-soft);color:var(--info)}
 .pill.up{background:var(--info-soft);color:var(--info)}.pill.dis{background:var(--ok-soft);color:var(--ok)}.pill.late{background:var(--warn-soft);color:var(--warn)}
 .hd{font-family:var(--mono);white-space:nowrap}
+.hd.ph{font-size:.78em;opacity:.75;display:block}
 mark{background:var(--mark);color:inherit;border-radius:2px}
 .det{border-top:1px solid var(--line);padding:14px 15px 15px}
 dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 20px;margin:0}
@@ -124,7 +125,7 @@ input[type=search],.gate input,.gate textarea{font-size:16px}
  <div class="who"><span id="who"></span><button class="b" id="chg" type="button">विवरण बदलें</button></div>
  <div class="bar">
   <div class="sbox"><input id="q" type="search" placeholder="अपीलार्थी / प्रतिपक्षी का नाम या प्रकरण संख्या (GCMS / RRCMS)" autocomplete="off" aria-label="खोज"></div>
-  <div class="shint">हिन्दी नाम अंग्रेज़ी (Roman) में भी लिख सकते हैं, जैसे <i>rajesh</i> या <i>vikas</i>।</div>
+  <div class="shint">हिन्दी नाम अंग्रेज़ी (Roman) में भी लिख सकते हैं, जैसे <i>ramavatar</i> या <i>girdhar singh</i>।</div>
   <div class="chips" id="chips"></div>
  </div>
  <div class="count" id="count" aria-live="polite"></div>
@@ -177,9 +178,9 @@ function age(a,b){if(!a||!b)return '';let m=(+b.slice(0,4)-+a.slice(0,4))*12+(+b
 function card(x,terms){
   const P=x.s==='P',late=P&&x.hd&&x.hd<ASOF,days=late?Math.round((new Date(ASOF)-new Date(x.hd))/864e5):0;
   const no=x.r&&x.g?x.r+' / '+x.g:x.n,ap=x.ap||x.title||'—',vs=x.rs?` <span>बनाम</span> ${hl(x.rs,terms)}`:'';
-  const side=P?`<span class="pill up">लम्बित</span><span class="hd">पेशी ${fmt(x.hd)}</span>${late?`<span class="pill late">${days} दिन पहले की तारीख</span>`:''}`:`<span class="pill dis">निस्तारित</span><span class="hd">${fmt(x.dd)}</span>`;
+  const side=P?`<span class="pill up">लम्बित</span><span class="hd">पेशी ${fmt(x.hd)}</span>${x.ph?`<span class="hd ph">पिछली ${fmt(x.ph)}</span>`:''}${late?`<span class="pill late">${days} दिन पहले की तारीख</span>`:''}`:`<span class="pill dis">निस्तारित</span><span class="hd">${fmt(x.dd)}</span>`;
   const i0=x.ir||x.ig;
-  const it=[['स्थिति',P?'लम्बित':'निस्तारित'],...(P?[['अगली पेशी',fmt(x.hd)],['प्रकरण का उद्देश्य',x.pur]]:[['निर्णय दिनांक',fmt(x.dd)],['निस्तारण में लगा समय',age(i0,x.dd)],['केस शीर्षिक',x.title]]),
+  const it=[['स्थिति',P?'लम्बित':'निस्तारित'],...(P?[['अगली पेशी',fmt(x.hd)],['पिछली पेशी',x.ph&&fmt(x.ph)],['प्रकरण का उद्देश्य',x.pur]]:[['निर्णय दिनांक',fmt(x.dd)],['अंतिम पेशी (निस्तारण से पहले)',x.ph&&fmt(x.ph)],['निस्तारण में लगा समय',age(i0,x.dd)],['केस शीर्षिक',x.title]]),
    ['RRCMS प्रकरण संख्या',x.r,1],['GCMS प्रकरण संख्या',x.g,1],['संस्थापन दिनांक (RRCMS)',x.ir&&fmt(x.ir)],['संस्थापन दिनांक (GCMS)',x.ig&&fmt(x.ig)],
    ['निर्णय का परिणाम',x.rem],['मैनुअल प्रकरण संख्या',x.man],['अपीलार्थी / वादी',x.ap],['प्रतिपक्षी',x.rs],['अपीलार्थी के अधिवक्ता',x.aa],['प्रतिपक्षी के अधिवक्ता',x.ra],
    ['प्रकरण का प्रकार',x.ct],['अधिनियम',x.act],['धारा',x.sec],['तहसील',x.tehsil],['ग्राम',x.vil],['खसरा नं.',x.kh],['सम्बद्ध प्रकरण',x.cc,1]];
